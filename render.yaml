@@ -1,0 +1,48 @@
+services:
+  # ── LightRAG сервер ────────────────────────────────────────────────
+  - type: web
+    name: zhora-rag
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: lightrag-server
+    disk:
+      name: rag-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10024
+      - key: WORKING_DIR
+        value: /data/rag_storage
+      - key: INPUT_DIR
+        value: /data/inputs
+      - key: LLM_BINDING
+        value: openai
+      - key: LLM_MODEL
+        value: gpt-4o-mini
+      - key: EMBEDDING_BINDING
+        value: openai
+      - key: EMBEDDING_MODEL
+        value: text-embedding-3-small
+      - key: EMBEDDING_DIM
+        value: "1536"
+      - key: MAX_ASYNC
+        value: "2"
+      - key: SUMMARY_LANGUAGE
+        value: Russian
+      - key: OPENAI_API_KEY
+        sync: false   # вставить вручную в Render dashboard
+
+  # ── Crawler (каждый день в 06:00 Kyiv) ────────────────────────────
+  - type: cron
+    name: zhora-crawler
+    runtime: python
+    schedule: "0 3 * * *"   # 03:00 UTC = 06:00 Kyiv
+    buildCommand: pip install -r requirements.txt
+    startCommand: python crawler.py
+    envVars:
+      - key: LIGHTRAG_URL
+        value: https://zhora-rag.onrender.com   # поменять на реальный URL после деплоя
