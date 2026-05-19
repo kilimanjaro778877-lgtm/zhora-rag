@@ -13,8 +13,6 @@ services:
     envVars:
       - key: HOST
         value: 0.0.0.0
-      - key: PORT
-        value: 10024
       - key: WORKING_DIR
         value: /data/rag_storage
       - key: INPUT_DIR
