@@ -45,4 +45,4 @@ services:
     startCommand: python crawler.py
     envVars:
       - key: LIGHTRAG_URL
-        value: https://zhora-rag.onrender.com   # поменять на реальный URL после деплоя
+        value: https://zhora-rag.onrender.com
